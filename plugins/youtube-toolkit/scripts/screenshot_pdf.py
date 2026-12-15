@@ -50,7 +50,7 @@ def main():
     g.add_argument("--timestamps", help="Comma list of SS|MM:SS|HH:MM:SS marks")
     ap.add_argument("-o", "--out", default="recap_with_screenshots.pdf")
     ap.add_argument("--work-dir", default="_screenshot_work")
-    ap.add_argument("--height", type=int, default=480)
+    ap.add_argument("--height", type=int, help="Cap capture height in pixels. Default: highest available.")
     ap.add_argument("--title", default="YouTube Video Timestamped Recap")
     ap.add_argument("--subtitle", default=None)
     ap.add_argument("--proxy")
@@ -63,7 +63,9 @@ def main():
     ts_list = ",".join(str(to_seconds(c["timestamp"])) for c in claims)
 
     cmd = [sys.executable, os.path.join(HERE, "video_frames.py"), a.url,
-           "--timestamps", ts_list, "--out-dir", a.work_dir, "--height", str(a.height)]
+           "--timestamps", ts_list, "--out-dir", a.work_dir]
+    if a.height is not None:
+        cmd += ["--height", str(a.height)]
     if a.proxy:          cmd += ["--proxy", a.proxy]
     if a.cookies:        cmd += ["--cookies", a.cookies]
     if a.no_check_certs: cmd += ["--no-check-certs"]

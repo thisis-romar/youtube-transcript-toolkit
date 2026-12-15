@@ -74,6 +74,10 @@ python3 plugins/youtube-toolkit/scripts/process_transcript.py raw.txt --mode cle
 
 ## The screenshot capability, three surfaces (one engine)
 
+Screenshot capture defaults to the highest available video resolution, including
+4K and higher. Native frames are saved as lossless PNGs. Pass `--height 1080`
+to either screenshot CLI to cap the download height.
+
 `screenshot_pdf.py` → `video_frames.py` (download + local frame extraction) →
 `build_pdf.py` (reportlab layout) is exposed as:
 

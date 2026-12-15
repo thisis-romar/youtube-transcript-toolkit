@@ -42,7 +42,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/screenshot_pdf.py <url> \
    include the first frame (`00:00`).
 3. Run `screenshot_pdf.py`. It downloads once, extracts every frame locally,
    and renders the PDF.
-4. `Read` a couple of the JPEGs in the work dir to verify they're real content,
+4. `Read` a couple of the PNGs in the work dir to verify they're real content,
    then deliver the PDF.
 
 ## Requirements
@@ -51,9 +51,9 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/screenshot_pdf.py <url> \
 - `reportlab`: `pip install reportlab`.
 
 ## Notes
-- Downloads a compact **H.264** copy so the static ffmpeg decodes it without the
-  AV1 segfault; frames are extracted from the **local** file (ffmpeg never hits
-  the network, avoiding the static-build TLS crash).
+- Capture defaults to the highest available video resolution, including 4K and
+  higher. Use `--height 1080` to set a cap. Screenshots are lossless PNGs from the
+  local video. Use a recent FFmpeg build with the source codec's decoder.
 - Same engine backs the MCP `generate_timestamped_pdf` tool and the
   `build_zip.py` package — one code path, three surfaces.
 
