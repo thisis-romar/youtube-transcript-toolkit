@@ -1,8 +1,15 @@
 # youtube-transcript-toolkit
 
-Fetch, clean, and visualize YouTube content across Claude Code and Claude.ai —
-transcripts, cleanup, and **timestamped screenshot PDFs** — behind one auto-wiring
-access layer that survives YouTube's 2026 gating.
+Fetch and clean YouTube transcripts, make timestamped screenshot PDFs, and build
+reviewed TL;DW.md guides. Choose a local Python command, connect an MCP client,
+or install the Claude Code plugin.
+
+| Start here | What it provides |
+| --- | --- |
+| [Local Python commands](#local-python-commands) | Transcript fetch and cleanup, and screenshot PDFs |
+| [Local MCP server](#local-mcp-server) | Transcript fetch and screenshot PDFs in Codex, Claude Code or another stdio client |
+| [Claude Code plugin](#claude-code-plugin-install) | Three Claude Code skills around the shared Python commands |
+| [TL;DW.md toolkit](tldw-md/README.md) | Standalone Markdown, process GIFs, reviewed captions and a PDF from the local CLI |
 
 ## Build a TL;DW.md guide
 
@@ -18,9 +25,9 @@ python examples/demo.py jobs/demo --pdf
 
 Install FFmpeg with ffprobe before running the demo. Open `jobs/demo/dist/README.md` with its relative GIF assets, or use `jobs/demo/dist/TL;DW.md` in a preview that supports embedded images. For a real video, follow the [capture and review workflow](tldw-md/docs/review.md).
 
-## One plugin, three skills
+## Claude Code plugin skills
 
-Everything now lives in a single Claude Code plugin, **`plugins/youtube-toolkit`**:
+The Claude Code plugin at **`plugins/youtube-toolkit`** exposes three skills:
 
 | Skill | What it does |
 |---|---|
@@ -50,7 +57,7 @@ Transcripts usually clear with just the first wall; **screenshots need all three
 
 ---
 
-## Claude Code — install
+## Claude Code plugin install
 
 **Via marketplace (shareable):**
 ```
@@ -63,13 +70,15 @@ Transcripts usually clear with just the first wall; **screenshots need all three
 cp -r plugins/youtube-toolkit ~/.claude/plugins/
 ```
 
+## Local Python commands
+
 ### Prerequisites
 ```bash
 pip install yt-dlp reportlab imageio-ffmpeg
 curl -fsSL https://deno.land/install.sh | sh     # JS runtime for the EJS solver
 ```
 
-### Usage
+### Examples
 ```bash
 # Transcript
 python3 plugins/youtube-toolkit/scripts/fetch_transcript.py \
@@ -99,15 +108,55 @@ to either screenshot CLI to cap the download height.
 2. the MCP `generate_timestamped_pdf` tool — `mcp-server/`,
 3. a distributable zip — `python3 build_zip.py` → `youtube_mcp_plugin.zip`.
 
-### MCP server
-Holds credentials in its launch env so they never appear at the call site.
-```bash
-pip install -r mcp-server/requirements.txt
-claude mcp add youtube-toolkit \
-  --env YT_COOKIES=/secure/path/cookies.txt \
-  -- python3 /abs/path/to/mcp-server/youtube_transcript_server.py
+## Local MCP server
+
+The stdio server exposes `fetch_transcript` and `generate_timestamped_pdf`.
+Use the [TL;DW.md CLI](tldw-md/README.md) for Markdown and GIFs.
+
+### Prepare the server
+
+Run this from the repository root. Install FFmpeg on the host for screenshot
+extraction. Use the same Python environment for the server and its dependencies.
+
+```sh
+python3 -m venv .venv-mcp
+MCP_PYTHON="$(pwd -P)/.venv-mcp/bin/python"
+MCP_SCRIPT="$(pwd -P)/mcp-server/youtube_transcript_server.py"
+"$MCP_PYTHON" -m pip install -r mcp-server/requirements.txt
 ```
-Exposes `fetch_transcript` and `generate_timestamped_pdf`.
+
+For any local stdio client, set the command to the absolute path in
+`MCP_PYTHON` and its only argument to the absolute path in `MCP_SCRIPT`.
+Pass any required access settings in the server environment.
+
+### Codex
+
+In the same shell where you set those paths, register the server in your local
+Codex CLI configuration. The IDE can also use this command and argument in its
+MCP settings.
+
+```sh
+codex mcp add youtube-toolkit -- "$MCP_PYTHON" "$MCP_SCRIPT"
+codex mcp get youtube-toolkit
+```
+
+Open a local Codex session and use `/mcp` to check discovery. The server should
+offer the two tools listed above. [Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+### Claude Code
+
+```sh
+claude mcp add youtube-toolkit -- "$MCP_PYTHON" "$MCP_SCRIPT"
+claude mcp list
+```
+
+The server can advertise its tools without credentials. Fetching a real video
+requires network access and may require the settings in the
+[YouTube access playbook](plugins/youtube-toolkit/resources/unblocking-youtube.md).
+For example, with either client's registration command, put
+`--env YT_COOKIES=/secure/path/cookies.txt` before the final `--` if the
+server needs cookies. Keep cookies out of tool arguments, chats and Git.
+A hosted client needs a server it can reach from its own environment.
 
 ---
 
@@ -156,7 +205,8 @@ youtube-transcript-toolkit/
 │           ├── youtube-transcript/SKILL.md
 │           ├── transcript-processor/SKILL.md
 │           └── video-screenshots/SKILL.md
-├── mcp-server/                              ← MCP wrapper (both tools)
+├── mcp-server/                              ← local stdio server (two tools)
+├── tldw-md/                                 ← standalone Markdown, GIF and PDF workflow
 ├── build_zip.py                             ← packages the screenshot engine
 ├── tools/  ·  docs/  ·  outputs/  ·  .github/workflows/
 ```
