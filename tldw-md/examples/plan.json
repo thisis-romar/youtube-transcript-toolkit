@@ -1,0 +1,18 @@
+{
+  "title": "Import a contact list",
+  "summary": "Load a CSV and verify the row count before continuing.",
+  "notes": "This offline fixture has a synthetic source ID. No corresponding video is hosted. The middle interval deliberately has no caption.",
+  "takeaways": [[2, "Check the total", "Twelve rows are expected."]],
+  "processes": [
+    {
+      "title": "Check the import",
+      "lesson": "A completed progress bar alone cannot confirm how many rows were imported.",
+      "figure": "Watch the status change from ready to reading to a count of 12.",
+      "steps": [
+        {"time": 0.3, "label": "Check the filename", "mask": [[0,0,30,30]], "action": "The import panel is ready."},
+        {"time": 1.4, "lead": [0.9], "focus": [65,55,735,395], "label": "Check progress", "action": "The bar reaches 62 percent."},
+        {"time": 2.2, "label": "Confirm the result", "action": "The panel reports twelve rows."}
+      ]
+    }
+  ]
+}

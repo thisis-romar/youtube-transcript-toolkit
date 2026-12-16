@@ -4,6 +4,20 @@ Fetch, clean, and visualize YouTube content across Claude Code and Claude.ai —
 transcripts, cleanup, and **timestamped screenshot PDFs** — behind one auto-wiring
 access layer that survives YouTube's 2026 gating.
 
+## Build a TL;DW.md guide
+
+The [TL;DW.md toolkit](tldw-md/README.md) makes an illustrated Markdown guide from a reviewed video plan. It includes the Python CLI, caption alignment, native frame capture, process GIFs, lossless PDF export, an offline demo and a Codex skill.
+
+```sh
+cd tldw-md
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-pdf.txt
+python examples/demo.py jobs/demo --pdf
+```
+
+Install FFmpeg with ffprobe before running the demo. Open `jobs/demo/dist/README.md` with its relative GIF assets, or use `jobs/demo/dist/TL;DW.md` in a preview that supports embedded images. For a real video, follow the [capture and review workflow](tldw-md/docs/review.md).
+
 ## One plugin, three skills
 
 Everything now lives in a single Claude Code plugin, **`plugins/youtube-toolkit`**:
