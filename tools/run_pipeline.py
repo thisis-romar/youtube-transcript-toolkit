@@ -15,8 +15,9 @@ from detect_video_id import detect_video_id
 from write_metadata import write_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
-FETCH_SCRIPT = ROOT / "plugins/youtube-transcript/skills/youtube-transcript/scripts/fetch_transcript.py"
-PROCESS_SCRIPT = ROOT / "skills/transcript-processor/scripts/process_transcript.py"
+SCRIPTS = ROOT / "plugins" / "youtube-toolkit" / "scripts"
+FETCH_SCRIPT = SCRIPTS / "fetch_transcript.py"
+PROCESS_SCRIPT = SCRIPTS / "process_transcript.py"
 
 STATUS_BY_EXIT = {
     0: "success",
@@ -79,7 +80,17 @@ def main() -> None:
     if args.no_check_certs:
         fetch_cmd.append("--no-check-certs")
 
-    fetch_code = run_logged(fetch_cmd, log)
+    required_scripts = [FETCH_SCRIPT]
+    if args.stage == "all":
+        required_scripts.append(PROCESS_SCRIPT)
+    missing = [script for script in required_scripts if not script.is_file()]
+    if missing:
+        with log.open("a", encoding="utf-8") as log_file:
+            for script in missing:
+                log_file.write(f"Required worker script missing: {script.relative_to(ROOT)}\n")
+        fetch_code = 4
+    else:
+        fetch_code = run_logged(fetch_cmd, log)
     status = STATUS_BY_EXIT.get(fetch_code, "network_error")
     final_code = fetch_code
 
